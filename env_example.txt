@@ -1,0 +1,17 @@
+# Configuration des clés API pour l'Équipe d'Intelligence de Marché
+# Copiez ce contenu dans un fichier .env et remplissez vos clés API
+
+# Clé API Google Gemini (requise)
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# Clé API Mistral (optionnelle, fallback si Gemini non disponible)
+MISTRAL_API_KEY=your_mistral_api_key_here
+
+# Clé API FinancialDatasets (optionnelle, pour actualités financières)
+FINANCIAL_DATASETS_API_KEY=your_financial_datasets_api_key_here
+
+# Configuration optionnelle
+# TEMPERATURE=0.1
+# MAX_OUTPUT_TOKENS=2048
+# DEFAULT_FORECAST_HORIZON=90
+# DEFAULT_SIMULATION_PATHS=2000

@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market AI - Multi-Agent Analysis System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 50%, #eef2ff 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-bottom: 4px solid #8b5cf6;
+        }
+
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 1.875rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .ticker-display {
+            text-align: right;
+        }
+
+        .ticker-display p:first-child {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .ticker-display p:last-child {
+            color: #8b5cf6;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-gradient {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: white;
+        }
+
+        .tabs {
+            background: white;
+            border-radius: 12px;
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.3s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab:hover {
+            background: #f3f4f6;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: white;
+            box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+        .metric-card {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-card .icon {
+            font-size: 3rem;
+            opacity: 0.8;
+        }
+
+        .metric-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+
+        .metric-card .change {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .agent-card {
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .agent-card:hover {
+            border-color: #8b5cf6;
+        }
+
+        .agent-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .agent-info {
+            flex: 1;
+        }
+
+        .agent-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .agent-title .icon {
+            font-size: 1.5rem;
+        }
+
+        .agent-title h3 {
+            font-size: 1.125rem;
+            font-weight: bold;
+        }
+
+        .agent-description {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 2px solid;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #6ee7b7;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6 0%, #6366f1 100%);
+            transition: width 0.3s;
+            border-radius: 9999px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-top: 1rem;
+        }
+
+        .info-box {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .info-box-blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .info-box-green {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .recommendation-card {
+            border-left: 4px solid #10b981;
+        }
+
+        .recommendation-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .recommendation-icon {
+            width: 48px;
+            height: 48px;
+            background: #d1fae5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .recommendation-box {
+            background: #d1fae5;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .footer {
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">📊</div>
+                <div class="logo-text">
+                    <h1>Market AI</h1>
+                    <p>Multi-Agent Analysis System</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="ticker-display">
+                    <p>Analysant</p>
+                    <p id="currentTicker">AAPL</p>
+                </div>
+                <button id="btnAnalyze" class="btn-primary">
+                    <span>▶️</span>
+                    <span id="btnAnalyzeText">Lancer l'analyse</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="dashboard">
+                <span>🏠</span>
+                <span>Dashboard</span>
+            </button>
+            <button class="tab" data-tab="analysis">
+                <span>📊</span>
+                <span>Analyse</span>
+            </button>
+            <button class="tab" data-tab="stochastic">
+                <span>🎲</span>
+                <span>Stochastique</span>
+            </button>
+            <button class="tab" data-tab="deterministic">
+                <span>🌊</span>
+                <span>Flux</span>
+            </button>
+            <button class="tab" data-tab="validation">
+                <span>🧩</span>
+                <span>Validation</span>
+            </button>
+        </div>
+
+        <!-- Progress Bar (hidden by default) -->
+        <div id="progressCard" class="card hidden">
+            <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-weight: 500; color: #374151;">Analyse en cours...</span>
+                    <span style="font-weight: 500; color: #8b5cf6;" id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="tab-dashboard" class="tab-content">
+            <!-- Configuration -->
+            <div class="card">
+                <h2 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1.5rem;">⚙️ Configuration</h2>
+                <div class="grid grid-4">
+                    <div class="form-group">
+                        <label class="form-label">Ticker Principal</label>
+                        <input type="text" id="inputTicker" class="form-input" value="AAPL" placeholder="AAPL">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Horizon (jours)</label>
+                        <select id="inputHorizon" class="form-select">
+                            <option value="30">30 jours</option>
+                            <option value="60">60 jours</option>
+                            <option value="90" selected>90 jours</option>
+                            <option value="180">180 jours</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Simulations</label>
+                        <select id="inputPaths" class="form-select">
+                            <option value="500">500</option>
+                            <option value="1000">1,000</option>
+                            <option value="2000" selected>2,000</option>
+                            <option value="5000">5,000</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Statut</label>
+                        <span class="badge badge-success">Système prêt</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metrics (hidden until analysis) -->
+            <div id="metricsSection" class="hidden">
+                <div class="grid grid-4">
+                    <div class="metric-card">
+                        <div>
+                            <p style="opacity: 0.9; font-size: 0.875rem;">Prix Actuel</p>
+                            <div class="value">$178.50</div>
+                            <div class="change">
+                                <span>📈</span>
+                                <span>+23.4%</span>
+                            </div>
+                        </div>
+                        <div class="icon">📈</div>
+                    </div>
+                    <div class="metric-card">
+                        <div>
+                            <p style="opacity: 0.9; font-size: 0.875rem;">Volatilité</p>
+                            <div class="value">28.5%</div>
+                            <div class="change">
+                                <span>📉</span>
+                                <span>-2.1%</span>
+                            </div>
+                        </div>
+                        <div class="icon">📊</div>
+                    </div>
+                    <div class="metric-card">
+                        <div>
+                            <p style="opacity: 0.9; font-size: 0.875rem;">Stabilité</p>
+                            <div class="value">0.78</div>
+                            <div class="change">
+                                <span>📈</span>
+                                <span>+0.05</span>
+                            </div>
+                        </div>
+                        <div class="icon">✅</div>
+                    </div>
+                    <div class="metric-card">
+                        <div>
+                            <p style="opacity: 0.9; font-size: 0.875rem;">Cohérence</p>
+                            <div class="value">0.72</div>
+                            <div class="change">
+                                <span>📈</span>
+                                <span>Élevée</span>
+                            </div>
+                        </div>
+                        <div class="icon">⚠️</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agents Grid -->
+            <div>
+                <h2 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1.5rem;">🤖 Agents Actifs</h2>
+                <div class="grid grid-3">
+                    <div class="card agent-card">
+                        <div class="agent-card-header">
+                            <div class="agent-info">
+                                <div class="agent-title">
+                                    <span class="icon">📰</span>
+                                    <h3>Market Analyst</h3>
+                                </div>
+                                <p class="agent-description">Collecte données de marché et actualités</p>
+                                <span class="badge badge-success">Prêt</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card agent-card">
+                        <div class="agent-card-header">
+                            <div class="agent-info">
+                                <div class="agent-title">
+                                    <span class="icon">🎲</span>
+                                    <h3>Stochastic Model</h3>
+                                </div>
+                                <p class="agent-description">Simulations Monte Carlo (GBM)</p>
+                                <span class="badge badge-success">Prêt</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card agent-card">
+                        <div class="agent-card-header">
+                            <div class="agent-info">
+                                <div class="agent-title">
+                                    <span class="icon">🌊</span>
+                                    <h3>Deterministic Flow</h3>
+                                </div>
+                                <p class="agent-description">Analyse des flux de capitaux</p>
+                                <span class="badge badge-success">Prêt</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card agent-card">
+                        <div class="agent-card-header">
+                            <div class="agent-info">
+                                <div class="agent-title">
+                                    <span class="icon">🧩</span>
+                                    <h3>Proof Reasoner</h3>
+                                </div>
+                                <p class="agent-description">Validation de cohérence</p>
+                                <span class="badge badge-success">Prêt</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card agent-card">
+                        <div class="agent-card-header">
+                            <div class="agent-info">
+                                <div class="agent-title">
+                                    <span class="icon">🧠</span>
+                                    <h3>Meta Decision</h3>
+                                </div>
+                                <p class="agent-description">Décision finale</p>
+                                <span class="badge badge-success">Prêt</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card agent-card">
+                        <div class="agent-card-header">
+                            <div class="agent-info">
+                                <div class="agent-title">
+                                    <span class="icon">📏</span>
+                                    <h3>Metric Evaluator</h3>
+                                </div>
+                                <p class="agent-description">Calcul de stabilité</p>
+                                <span class="badge badge-success">Prêt</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendation (hidden until analysis) -->
+            <div id="recommendationSection" class="hidden">
+                <div class="card recommendation-card">
+                    <div class="recommendation-header">
+                        <div class="recommendation-icon">
+                            <span style="font-size: 1.5rem; color: #10b981;">✅</span>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem;">🎯 Recommandation Finale</h3>
+                            <div class="recommendation-box">
+                                <p style="font-size: 1.125rem; font-weight: 600; color: #065f46;">Modèle Recommandé: HYBRID</p>
+                                <p style="font-size: 0.875rem; color: #065f46; margin-top: 0.25rem;">Confiance: 78%</p>
+                            </div>
+                            <p style="color: #374151;">
+                                Les deux modèles montrent une forte cohérence (0.72). Utiliser l'approche hybride 
+                                pour combiner les prévisions probabilistes avec l'analyse des flux.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Tab -->
+        <div id="tab-analysis" class="tab-content hidden">
+            <div class="card">
+                <h2 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1.5rem;">📊 Analyse Complète</h2>
+                <div id="analysisContent">
+                    <div style="text-align: center; padding: 3rem 0;">
+                        <div style="font-size: 4rem; opacity: 0.4; margin-bottom: 1rem;">📊</div>
+                        <p style="color: #6b7280;">Lancez une analyse pour voir les résultats</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stochastic Tab -->
+        <div id="tab-stochastic" class="tab-content hidden">
+            <div class="card">
+                <h2 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1.5rem;">🎲 Modèle Stochastique (Monte Carlo)</h2>
+                <div class="info-box info-box-blue">
+                    <p style="font-size: 0.875rem;">Simulations de trajectoires de prix via Geometric Brownian Motion (GBM)</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartStochastic"></canvas>
+                </div>
+                <div class="grid grid-3" style="margin-top: 1.5rem;">
+                    <div class="card-gradient card">
+                        <p style="font-size: 0.875rem; opacity: 0.9;">Prix Actuel</p>
+                        <p style="font-size: 2rem; font-weight: bold; margin-top: 0.5rem;">$178.50</p>
+                    </div>
+                    <div class="card-gradient card">
+                        <p style="font-size: 0.875rem; opacity: 0.9;">Médiane (90j)</p>
+                        <p style="font-size: 2rem; font-weight: bold; margin-top: 0.5rem;">$191.30</p>
+                    </div>
+                    <div class="card-gradient card">
+                        <p style="font-size: 0.875rem; opacity: 0.9;">Volatilité</p>
+                        <p style="font-size: 2rem; font-weight: bold; margin-top: 0.5rem;">28.5%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deterministic Tab -->
+        <div id="tab-deterministic" class="tab-content hidden">
+            <div class="card">
+                <h2 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1.5rem;">🌊 Analyse des Flux Déterministes</h2>
+                <div class="info-box info-box-green">
+                    <p style="font-size: 0.875rem;">Modélisation des flux de capitaux entre actifs basée sur des équations de diffusion</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartDeterministic"></canvas>
+                </div>
+                <div class="grid grid-3" style="margin-top: 1.5rem;">
+                    <div class="card" style="border: 2px solid #6ee7b7;">
+                        <p style="font-size: 0.875rem; color: #6b7280;">Stabilité du Marché</p>
+                        <p style="font-size: 2rem; font-weight: bold; color: #10b981; margin-top: 0.5rem;">0.782</p>
+                        <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">Modérément stable</p>
+                    </div>
+                    <div class="card" style="border: 2px solid #93c5fd;">
+                        <p style="font-size: 0.875rem; color: #6b7280;">Flux Moyen</p>
+                        <p style="font-size: 2rem; font-weight: bold; color: #3b82f6; margin-top: 0.5rem;">+0.0423</p>
+                        <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">Direction positive</p>
+                    </div>
+                    <div class="card" style="border: 2px solid #c4b5fd;">
+                        <p style="font-size: 0.875rem; color: #6b7280;">Flux Maximum</p>
+                        <p style="font-size: 2rem; font-weight: bold; color: #8b5cf6; margin-top: 0.5rem;">0.0856</p>
+                        <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">Concentration modérée</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validation Tab -->
+        <div id="tab-validation" class="tab-content hidden">
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem;">🧩 Proof Reasoner</h3>
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: #d1fae5; border-radius: 8px; margin-bottom: 1rem;">
+                        <span style="font-weight: 500; color: #065f46;">Score de Cohérence</span>
+                        <span style="font-size: 2rem; font-weight: bold; color: #10b981;">0.72</span>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <h4 style="font-weight: 600; color: #374151; margin-bottom: 0.5rem;">✅ Accords</h4>
+                        <ul style="color: #6b7280; font-size: 0.875rem; line-height: 1.5;">
+                            <li>• Directions positives alignées</li>
+                            <li>• Volatilité cohérente avec stabilité</li>
+                            <li>• Métriques de risque compatibles</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="font-weight: 600; color: #374151; margin-bottom: 0.5rem;">⚠️ Divergences</h4>
+                        <ul style="color: #6b7280; font-size: 0.875rem; line-height: 1.5;">
+                            <li>• Intervalles légèrement plus larges (stochastique)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem;">🧠 Meta Decision</h3>
+                    <div style="padding: 1rem; background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%); color: white; border-radius: 8px; margin-bottom: 1rem;">
+                        <p style="font-size: 0.875rem; opacity: 0.9;">Recommandation</p>
+                        <p style="font-size: 2rem; font-weight: bold; margin-top: 0.25rem;">HYBRID</p>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem; opacity: 0.9;">Confiance: 78%</p>
+                    </div>
+                    <div>
+                        <h4 style="font-weight: 600; color: #374151; margin-bottom: 0.5rem;">📋 Actions</h4>
+                        <ul style="font-size: 0.875rem; margin-top: 0.5rem;">
+                            <li style="display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <span style="width: 24px; height: 24px; background: #fee2e2; color: #dc2626; border-radius: 9999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.75rem; font-weight: bold;">1</span>
+                                <span style="color: #6b7280;">Positions dans l'intervalle $160-$220</span>
+                            </li>
+                            <li style="display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <span style="width: 24px; height: 24px; background: #fef3c7; color: #d97706; border-radius: 9999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.75rem; font-weight: bold;">2</span>
+                                <span style="color: #6b7280;">Surveiller stabilité < 0.70</span>
+                            </li>
+                            <li style="display: flex; align-items: flex-start; gap: 0.5rem;">
+                                <span style="width: 24px; height: 24px; background: #dbeafe; color: #2563eb; border-radius: 9999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.75rem; font-weight: bold;">3</span>
+                                <span style="color: #6b7280;">Suivre cohérence hebdomadaire</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p style="color: #6b7280; font-size: 0.875rem;">© 2025 Market AI - Multi-Agent Analysis System</p>
+            <button class="btn-secondary">
+                <span>📥</span>
+                <span>Exporter le rapport</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // État de l'application
+        const state = {
+            ticker: 'AAPL',
+            horizonDays: 90,
+            nPaths: 2000,
+            activeTab: 'dashboard',
+            isAnalyzing: false,
+            results: null
+        };
+
+        // Données mock
+        const mockData = {
+            priceSimulation: [
+                { day: 0, price: 178.50, lower: 178.50, upper: 178.50 },
+                { day: 15, price: 182.30, lower: 170.20, upper: 195.40 },
+                { day: 30, price: 185.70, lower: 165.10, upper: 208.30 },
+                { day: 45, price: 188.40, lower: 160.50, upper: 218.60 },
+                { day: 60, price: 189.80, lower: 157.20, upper: 226.40 },
+                { day: 75, price: 190.50, lower: 154.80, upper: 231.80 },
+                { day: 90, price: 191.30, lower: 152.80, upper: 234.60 }
+            ],
+            flowData: [
+                { ticker: 'AAPL', flow: 0.067 },
+                { ticker: 'MSFT', flow: 0.052 },
+                { ticker: 'GOOGL', flow: -0.018 },
+                { ticker: 'AMZN', flow: -0.012 }
+            ]
+        };
+
+        // Éléments DOM
+        const elements = {
+            btnAnalyze: document.getElementById('btnAnalyze'),
+            btnAnalyzeText: document.getElementById('btnAnalyzeText'),
+            progressCard: document.getElementById('progressCard'),
+            progressFill: document.getElementById('progressFill'),
+            progressPercent: document.getElementById('progressPercent'),
+            inputTicker: document.getElementById('inputTicker'),
+            inputHorizon: document.getElementById('inputHorizon'),
+            inputPaths: document.getElementById('inputPaths'),
+            currentTicker: document.getElementById('currentTicker'),
+            metricsSection: document.getElementById('metricsSection'),
+            recommendationSection: document.getElementById('recommendationSection'),
+            analysisContent: document.getElementById('analysisContent')
+        };
+
+        // Gestion des tabs
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            tabContents.forEach(tc => tc.classList.add('hidden'));
+            
+            const activeTab = document.querySelector(`[data-tab="${tabId}"]`);
+            const activeContent = document.getElementById(`tab-${tabId}`);
+            
+            if (activeTab) activeTab.classList.add('active');
+            if (activeContent) activeContent.classList.remove('hidden');
+        }
+
+        // Mise à jour des inputs
+        elements.inputTicker.addEventListener('input', (e) => {
+            state.ticker = e.target.value.toUpperCase();
+            elements.currentTicker.textContent = state.ticker;
+        });
+
+        elements.inputHorizon.addEventListener('change', (e) => {
+            state.horizonDays = parseInt(e.target.value);
+        });
+
+        elements.inputPaths.addEventListener('change', (e) => {
+            state.nPaths = parseInt(e.target.value);
+        });
+
+        // Fonction d'analyse
+        async function runAnalysis() {
+            if (state.isAnalyzing) return;
+            
+            state.isAnalyzing = true;
+            elements.btnAnalyze.disabled = true;
+            elements.btnAnalyzeText.textContent = 'Analyse en cours...';
+            elements.progressCard.classList.remove('hidden');
+            
+            // Simuler la progression
+            const steps = 6;
+            for (let i = 0; i <= steps; i++) {
+                const progress = (i / steps) * 100;
+                elements.progressFill.style.width = `${progress}%`;
+                elements.progressPercent.textContent = `${Math.round(progress)}%`;
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            
+            // Mettre à jour les résultats
+            state.results = {
+                executiveSummary: {
+                    currentPrice: 178.50,
+                    priceChange: '+23.4%',
+                    volatility: '28.5%',
+                    stability: 0.78,
+                    consistency: 0.72,
+                    riskLevel: 'MODERATE',
+                    recommendation: 'HYBRID',
+                    confidence: 78
+                }
+            };
+            
+            // Afficher les sections de résultats
+            elements.metricsSection.classList.remove('hidden');
+            elements.recommendationSection.classList.remove('hidden');
+            
+            // Mettre à jour l'onglet analyse
+            updateAnalysisTab();
+            
+            // Créer les graphiques
+            createCharts();
+            
+            // Réinitialiser
+            elements.progressCard.classList.add('hidden');
+            state.isAnalyzing = false;
+            elements.btnAnalyze.disabled = false;
+            elements.btnAnalyzeText.textContent = 'Lancer l\'analyse';
+        }
+
+        function updateAnalysisTab() {
+            const html = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; padding: 1rem; background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%); border-radius: 8px; margin-bottom: 1.5rem;">
+                    <div>
+                        <p style="font-size: 0.875rem; color: #6b7280;">Prix Actuel</p>
+                        <p style="font-size: 2rem; font-weight: bold; color: #8b5cf6;">$178.50</p>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.875rem; color: #6b7280;">Volatilité</p>
+                        <p style="font-size: 2rem; font-weight: bold; color: #8b5cf6;">28.5%</p>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.875rem; color: #6b7280;">Risque</p>
+                        <p style="font-size: 2rem; font-weight: bold; color: #8b5cf6;">MODERATE</p>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.875rem; color: #6b7280;">Confiance</p>
+                        <p style="font-size: 2rem; font-weight: bold; color: #8b5cf6;">78%</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div style="background: #dbeafe; border-radius: 8px; padding: 1rem;">
+                        <h4 style="font-weight: bold; color: #1e3a8a; margin-bottom: 0.75rem;">🎲 Modèle Stochastique</h4>
+                        <div class="stat-row">
+                            <span style="color: #374151;">Médiane (90j):</span>
+                            <span style="font-weight: 600;">$191.30</span>
+                        </div>
+                        <div class="stat-row">
+                            <span style="color: #374151;">Intervalle 90%:</span>
+                            <span style="font-weight: 600;">$152.80 - $234.60</span>
+                        </div>
+                        <div class="stat-row">
+                            <span style="color: #374151;">VaR (95%):</span>
+                            <span style="font-weight: 600; color: #dc2626;">$25.70</span>
+                        </div>
+                    </div>
+
+                    <div style="background: #d1fae5; border-radius: 8px; padding: 1rem;">
+                        <h4 style="font-weight: bold; color: #065f46; margin-bottom: 0.75rem;">🌊 Modèle Déterministe</h4>
+                        <div class="stat-row">
+                            <span style="color: #374151;">Stabilité:</span>
+                            <span style="font-weight: 600;">0.782</span>
+                        </div>
+                        <div class="stat-row">
+                            <span style="color: #374151;">Flux moyen:</span>
+                            <span style="font-weight: 600;">+0.0423</span>
+                        </div>
+                        <div class="stat-row">
+                            <span style="color: #374151;">Direction:</span>
+                            <span style="font-weight: 600; color: #10b981;">Positive</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            elements.analysisContent.innerHTML = html;
+        }
+
+        // Création des graphiques
+        let chartStochastic = null;
+        let chartDeterministic = null;
+
+        function createCharts() {
+            // Graphique Stochastique
+            const ctxStochastic = document.getElementById('chartStochastic');
+            if (chartStochastic) chartStochastic.destroy();
+            
+            chartStochastic = new Chart(ctxStochastic, {
+                type: 'line',
+                data: {
+                    labels: mockData.priceSimulation.map(d => `J${d.day}`),
+                    datasets: [
+                        {
+                            label: 'Médiane',
+                            data: mockData.priceSimulation.map(d => d.price),
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4
+                        },
+                        {
+                            label: '95e percentile',
+                            data: mockData.priceSimulation.map(d => d.upper),
+                            borderColor: '#10b981',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4
+                        },
+                        {
+                            label: '5e percentile',
+                            data: mockData.priceSimulation.map(d => d.lower),
+                            borderColor: '#ef4444',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Prix ($)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Jours'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Graphique Déterministe
+            const ctxDeterministic = document.getElementById('chartDeterministic');
+            if (chartDeterministic) chartDeterministic.destroy();
+            
+            chartDeterministic = new Chart(ctxDeterministic, {
+                type: 'bar',
+                data: {
+                    labels: mockData.flowData.map(d => d.ticker),
+                    datasets: [{
+                        label: 'Flux de Capital',
+                        data: mockData.flowData.map(d => d.flow),
+                        backgroundColor: mockData.flowData.map(d => 
+                            d.flow > 0 ? '#10b981' : '#ef4444'
+                        ),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Flux de Capital'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Event listener pour le bouton d'analyse
+        elements.btnAnalyze.addEventListener('click', runAnalysis);
+
+        // Initialisation des graphiques au chargement
+        window.addEventListener('load', () => {
+            createCharts();
+        });
+    </script>
+</body>
+</html>

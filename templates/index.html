@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Finance Agents Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <header>
+    <h1>💹 AI Finance Agents Dashboard</h1>
+    <p>Simulation multi-agents : Market, Stochastic, Deterministic, Meta...</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="panel">
+        <select id="agent">
+          <option value="market">Market Analyst</option>
+          <option value="stochastic">Stochastic Model</option>
+          <option value="deterministic">Deterministic Model</option>
+          <option value="meta">Meta Decision</option>
+        </select>
+        <button id="runBtn">🚀 Lancer l'agent</button>
+      </div>
+    </section>
+
+    <section id="cards">
+      <div class="card"><h3>💰 Prix</h3><p id="price">$–</p></div>
+      <div class="card"><h3>📊 Volatilité</h3><p id="vol">–%</p></div>
+      <div class="card"><h3>🧭 Stabilité</h3><p id="stab">–</p></div>
+      <div class="card"><h3>⚠️ VaR (95%)</h3><p id="var">–%</p></div>
+      <div class="card"><h3>🔥 Risque</h3><p id="risk">–</p></div>
+    </section>
+
+    <section id="charts">
+      <div class="chart-box">
+        <canvas id="priceChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <canvas id="volChart"></canvas>
+      </div>
+    </section>
+
+    <section id="analysis">
+      <h2>📑 Analyse</h2>
+      <div id="markdown" class="markdown"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 — DataNexus | Dashboard démo ENSA Fès</p>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# ---- Agents & outils Agno ----
+agno>=0.3.6
+
+# ---- Data & calcul ----
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13  # utile si tu ajoutes des solveurs num.
+python-dotenv>=1.0
+
+# ---- Yahoo Finance ----
+yfinance>=0.2.50
+
+# ---- Crypto quasi-live (optionnel) ----
+ccxt>=4.3.80
+
+# ---- HTTP utils (APIs type Polygon/TwelveData) ----
+requests>=2.32
+
+# ---- Knowledge Base (PgVector) ----
+SQLAlchemy>=2.0
+psycopg[binary]>=3.2     # client Postgres (binaire simple)
+pgvector>=0.2.5          # bindings Python pour l’extension PGVector
+
+# ---- Affichage (optionnel) ----
+plotly>=5.24             # si tu veux des graphes interactifs
